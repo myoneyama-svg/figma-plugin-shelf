@@ -908,5 +908,19 @@
   "imgW": 900,
   "imgH": 647,
   "order": -2
+ },
+ {
+  "id": "1601613364466983334",
+  "kind": "plugin",
+  "name": "Export Comments to CSV",
+  "desc": "FigmaコメントをCSV形式で出力できる",
+  "url": "https://www.figma.com/community/plugin/1601613364466983334/export-comments-to-csv",
+  "tags": [],
+  "memo": "",
+  "createdAt": "2026-12-10T05:12:34.987Z",
+  "img": "images/imxh3oy3v4l1t.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -4
  }
 ]
