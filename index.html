@@ -72,6 +72,14 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .brand{flex:1;min-width:0}
 h1{font-family:var(--f-display);font-weight:700;font-size:clamp(22px,4vw,30px);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
 .meta{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.search{position:relative;flex:0 1 260px;min-width:0}
+.search svg{position:absolute;left:11px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 34px 8px 33px;-webkit-appearance:none;appearance:none}
+.search input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.search input::-webkit-search-cancel-button{display:none}
+.search .clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.search .clear:hover{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:640px){.search{flex:1 1 100%;order:1}.tabs{order:2}.segrow{order:3}}
 .hint{color:var(--muted);font-size:12.5px;margin:0 0 14px}
 .btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -159,6 +167,7 @@ body{margin:0}
       <h1>Figma Plugin Shelf</h1>
       <div class="meta" id="meta">Plugins &amp; References<span class="sync" id="sync"></span></div>
     </div>
+    <div class="search" role="search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input type="search" id="q" placeholder="名前・説明・メモ・タグで検索" aria-label="検索" autocomplete="off" spellcheck="false"><button type="button" class="clear" id="q-clear" aria-label="検索をクリア" hidden>×</button></div>
     <button class="btn ghost sm" id="keyBtn" type="button">編集する</button>
     <button class="btn accent" id="addBtn" type="button" hidden>＋ 追加</button>
     <div class="tabs" role="tablist" aria-label="種類">
@@ -186,7 +195,7 @@ const MORE_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy=
 const CHECK_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const $=s=>document.querySelector(s);
 const grid=$('#grid'), stateEl=$('#state');
-const S={items:[],els:new Map(),slots:new Map(),col:null,assets:null,canWrite:false,drag:null,press:null,pending:null,loaded:false,tab:'plugin'};
+const S={items:[],els:new Map(),slots:new Map(),col:null,assets:null,canWrite:false,drag:null,press:null,pending:null,loaded:false,tab:'plugin',q:''};
 try{const t=localStorage.getItem('shelf-tab');if(t==='site'||t==='original')S.tab=t}catch(e){}
 const KIND={
   plugin:{label:'プラグイン',name:'プラグイン名',url:'Figma CommunityのURL',urlPh:'https://www.figma.com/community/plugin/...',open:'Figma Communityで開く ↗',copyWhat:'名前',empty:'使って便利だったプラグインを登録できます。',descPh:'例：ワンクリックで影をつける',imgHint:'Figma Communityのカバー画像を保存して使うと見やすいです'},
@@ -199,7 +208,12 @@ S.tag=null;
 const kindOf=p=>p.kind==='site'||p.kind==='original'?p.kind:'plugin';
 const tagsOf=p=>Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'&&t):[];
 const inTab=()=>S.items.filter(p=>kindOf(p)===S.tab);
-const vis=()=>inTab().filter(p=>!S.tag||tagsOf(p).includes(S.tag));
+// search: every word must appear in the name, description, URL, memo, prompt or tags (width/case-insensitive)
+const fold=t=>String(t||'').normalize('NFKC').toLowerCase();
+const qWords=()=>fold(S.q).split(/\s+/).filter(Boolean);
+const hay=p=>fold([p.name,p.desc,p.url,p.memo,p.prompt,...tagsOf(p)].join(' '));
+const matchQ=(p,w=qWords())=>!w.length||w.every(x=>hay(p).includes(x));
+const vis=()=>inTab().filter(p=>(!S.tag||tagsOf(p).includes(S.tag))&&matchQ(p));
 function tagOrder(list){return [...new Set(list)].sort((a,b)=>{const ia=TAGS.indexOf(a),ib=TAGS.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)})}
 const copyValue=p=>{const k=kindOf(p);return k==='site'?(p.url||p.name):k==='original'?(p.prompt||p.name):p.name};
 function hostOf(u){try{return new URL(u).host}catch(e){return ''}}
@@ -276,10 +290,11 @@ function render(){
     return b}));
   bar.hidden=!tl.length;
   const seen=new Set();
+  const qw=qWords();
   for(const p of S.items){
     let el=S.els.get(p.id);
     if(!el){el=makeCard(p.id);S.els.set(p.id,el);grid.appendChild(el)}
-    fillCard(el,p);el.hidden=kindOf(p)!==S.tab||(!!S.tag&&!tagsOf(p).includes(S.tag));seen.add(p.id);
+    fillCard(el,p);el.hidden=kindOf(p)!==S.tab||(!!S.tag&&!tagsOf(p).includes(S.tag))||!matchQ(p,qw);seen.add(p.id);
   }
   for(const [id,el] of S.els){if(!seen.has(id)){el.remove();S.els.delete(id)}}
   const cnt={plugin:0,site:0,original:0};S.items.forEach(p=>cnt[kindOf(p)]++);
@@ -291,9 +306,10 @@ function render(){
   document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===S.tab));
   $('#hint-copy').textContent=KIND[S.tab].copyWhat;
   if(S.loaded){
-    const n=cnt[S.tab];
-    stateEl.hidden=n>0;
-    if(!n)stateEl.innerHTML='<strong>まだ'+KIND[S.tab].label+'がありません</strong>'+(S.canWrite?'右上の「＋ 追加」から、'+KIND[S.tab].empty:'');
+    const n=cnt[S.tab], shown=vis().length;
+    stateEl.hidden=n>0&&shown>0;
+    if(n&&!shown){stateEl.innerHTML='';const st=document.createElement('strong');st.textContent=qw.length?'「'+S.q.trim()+'」に一致する'+KIND[S.tab].label+'はありません':'このタグの'+KIND[S.tab].label+'はありません';stateEl.append(st,qw.length?'別のことばで探すか、タブやタグを切り替えてみてください。':'')}
+    else if(!n)stateEl.innerHTML='<strong>まだ'+KIND[S.tab].label+'がありません</strong>'+(S.canWrite?'右上の「＋ 追加」から、'+KIND[S.tab].empty:'');
   }
   layout();
 }
@@ -552,6 +568,11 @@ function openForm(p){
   });
 }
 $('#addBtn').onclick=()=>openForm(null);
+const qEl=$('#q');
+qEl.addEventListener('input',()=>{S.q=qEl.value;$('#q-clear').hidden=!qEl.value;render()});
+qEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&qEl.value){e.stopPropagation();qEl.value='';qEl.dispatchEvent(new Event('input'))}});
+$('#q-clear').onclick=()=>{qEl.value='';qEl.dispatchEvent(new Event('input'));qEl.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!sheetEl&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)){e.preventDefault();qEl.focus()}});
 
 /* ---------- data ---------- */
 function applySnap(snap){
