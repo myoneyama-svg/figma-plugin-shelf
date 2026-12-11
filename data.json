@@ -954,5 +954,21 @@
   "imgW": 900,
   "imgH": 647,
   "order": -4
+ },
+ {
+  "id": "imxio744ntjae",
+  "kind": "site",
+  "name": "Google Material Symbols",
+  "desc": "",
+  "url": "https://fonts.google.com/icons?icon.query=person&selected=Material+Symbols+Outlined:person:FILL@0;wght@300;GRAD@0;opsz@24",
+  "tags": [
+   "アイコン"
+  ],
+  "memo": "",
+  "createdAt": "2026-12-11T07:34:19.090Z",
+  "img": "images/imxio72kyqgen.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -5
  }
 ]
