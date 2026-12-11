@@ -922,5 +922,21 @@
   "imgW": 900,
   "imgH": 647,
   "order": -4
+ },
+ {
+  "id": "imxi8cwkmj8mv",
+  "kind": "site",
+  "name": "Google Material Symbols",
+  "desc": "",
+  "url": "https://fonts.google.com/icons",
+  "tags": [
+   "アイコン"
+  ],
+  "memo": "",
+  "createdAt": "2026-12-11T00:10:54.910Z",
+  "img": "images/imxi8cunyj2n7.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -3
  }
 ]
