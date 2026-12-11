@@ -938,5 +938,21 @@
   "imgW": 900,
   "imgH": 647,
   "order": -3
+ },
+ {
+  "id": "imxi90g92vgcg",
+  "kind": "site",
+  "name": "モノ",
+  "desc": "ポップで緩めの可愛らしいイラスト探せます",
+  "url": "https://www.pople-illust.com/archives/category/mono#google_vignette",
+  "tags": [
+   "イラスト"
+  ],
+  "memo": "",
+  "createdAt": "2026-12-11T00:29:13.713Z",
+  "img": "images/imxi90ei9c9it.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -4
  }
 ]
