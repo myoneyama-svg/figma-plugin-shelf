@@ -988,5 +988,21 @@
   "imgW": 900,
   "imgH": 647,
   "order": -7
+ },
+ {
+  "id": "imxoldjl51p6w",
+  "kind": "site",
+  "name": "MotionSites: Premium AI Website Prompts & 3D Templates | Official Website",
+  "desc": "AIのプロンプト見れる。有料だけど",
+  "url": "https://motionsites.ai/",
+  "tags": [
+   "その他参考"
+  ],
+  "memo": "",
+  "createdAt": "2026-12-15T11:01:57.382Z",
+  "img": "images/imxoldi4mw3hh.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -8
  }
 ]
