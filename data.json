@@ -954,5 +954,23 @@
   ],
   "url": "https://www.figma.com/community/plugin/1234516617110372119",
   "id": "1234516617110372119"
+ },
+ {
+  "id": "imxol9ughux9j",
+  "kind": "site",
+  "name": "Mochi — SVG to 3D",
+  "desc": "SVGを3Dにできる",
+  "url": "https://mochi3d.app/",
+  "tags": [
+   "画像",
+   "影・質感",
+   "図形・変形"
+  ],
+  "memo": "",
+  "createdAt": "2026-12-15T10:59:04.486Z",
+  "img": "images/imxol9spyuqzh.jpg",
+  "imgW": 900,
+  "imgH": 647,
+  "order": -6
  }
 ]
